@@ -1,0 +1,14 @@
+#!/bin/sh
+# efi2img launcher for Linux / macOS / *BSD.
+# Resolves symlinks so it also works when linked into /usr/local/bin.
+self=$0
+while [ -L "$self" ]; do
+    dir=$(dirname -- "$self")
+    self=$(readlink -- "$self")
+    case "$self" in
+        /*) ;;
+        *)  self="$dir/$self" ;;
+    esac
+done
+dir=$(CDPATH= cd -- "$(dirname -- "$self")" && pwd) || exit 1
+exec python3 "$dir/efi2img.py" "$@"
